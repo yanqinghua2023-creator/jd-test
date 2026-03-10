@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>学习倦怠心理测评</title>
+  <style>
+    :root {
+      --bg: #eef3ff;
+      --surface: rgba(255,255,255,.82);
+      --surface-strong: #ffffff;
+      --text: #14213d;
+      --muted: #667085;
+      --line: rgba(15,23,42,.09);
+      --primary: #4f46e5;
+      --primary-2: #7c3aed;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 18px 48px rgba(31, 41, 55, .12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(79,70,229,.12), transparent 28%),
+        radial-gradient(circle at 90% 10%, rgba(6,182,212,.10), transparent 22%),
+        radial-gradient(circle at 80% 80%, rgba(124,58,237,.10), transparent 24%),
+        linear-gradient(180deg, #edf2ff 0%, #f7faff 36%, #f5f7fb 100%);
+      min-height: 100vh;
+    }
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 16px calc(28px + var(--safe-bottom));
+    }
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-xl);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(79,70,229,.10);
+      color: var(--primary);
+      border: 1px solid rgba(79,70,229,.14);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .title {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 5vw, 40px);
+      line-height: 1.14;
+      letter-spacing: -.02em;
+    }
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    .hero-side {
+      background: linear-gradient(135deg, rgba(79,70,229,.10), rgba(6,182,212,.10));
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 24px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .mini-card {
+      background: rgba(255,255,255,.78);
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .mini-card b { display: block; font-size: 22px; margin-bottom: 2px; }
+    .mini-card span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .flow {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel { padding: 20px; }
+    .panel-title {
+      font-size: 22px;
+      margin: 0 0 8px;
+    }
+    .hint {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+      margin: 0 0 16px;
+    }
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, .16);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--cyan));
+      border-radius: inherit;
+      transition: width .35s ease;
+      box-shadow: 0 0 18px rgba(79,70,229,.35);
+    }
+    .stage {
+      min-height: 480px;
+      display: grid;
+      align-content: start;
+    }
+    .question-card {
+      background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(252,252,255,.88));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
+    }
+    .badge-line {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .num-badge, .small-tag {
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .num-badge {
+      background: rgba(79,70,229,.12);
+      color: var(--primary);
+    }
+    .small-tag {
+      background: rgba(239,68,68,.10);
+      color: #c62828;
+      display: none;
+    }
+    .small-tag.show { display: inline-flex; }
+    .dimension-tag {
+      background: rgba(6,182,212,.10);
+      color: #0f766e;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .question-text {
+      margin: 0 0 20px;
+      font-size: clamp(22px, 4.4vw, 30px);
+      line-height: 1.45;
+      letter-spacing: -.01em;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .choice {
+      position: relative;
+      border: 1px solid rgba(99,102,241,.12);
+      border-radius: 18px;
+      background: rgba(255,255,255,.88);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: .18s ease;
+      min-height: 60px;
+    }
+    .choice:hover { transform: translateY(-1px); border-color: rgba(79,70,229,.32); }
+    .choice.active {
+      background: linear-gradient(135deg, rgba(79,70,229,.10), rgba(6,182,212,.10));
+      border-color: rgba(79,70,229,.48);
+      box-shadow: 0 8px 20px rgba(79,70,229,.10);
+    }
+    .score-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(79,70,229,.10);
+      color: var(--primary);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .choice-main { display: grid; gap: 2px; }
+    .choice-main strong { font-size: 15px; }
+    .choice-main span { color: var(--muted); font-size: 13px; }
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .left-nav, .right-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 12px 26px rgba(79,70,229,.22); }
+    .btn-soft { background: rgba(79,70,229,.08); color: var(--primary); }
+    .btn-ghost { background: rgba(15,23,42,.05); color: #334155; }
+    .summary-panel {
+      display: grid;
+      gap: 14px;
+    }
+    .status-card {
+      padding: 20px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, rgba(255,255,255,.96), rgba(248,250,255,.86));
+      border: 1px solid var(--line);
+    }
+    .score-ring-wrap {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: conic-gradient(var(--primary) 0deg, rgba(148,163,184,.18) 0deg);
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin: 0 auto;
+    }
+    .ring::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      background: #fff;
+      border-radius: inherit;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    .ring-value {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+      line-height: 1.05;
+    }
+    .ring-value b { display: block; font-size: 32px; }
+    .ring-value span { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .severity-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .sev-low { background: rgba(16,185,129,.10); color: #047857; }
+    .sev-mid { background: rgba(245,158,11,.12); color: #b45309; }
+    .sev-high { background: rgba(239,68,68,.10); color: #b91c1c; }
+    .result-title {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+    .result-text { color: var(--muted); line-height: 1.7; margin: 0; }
+    .dim-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .dim-card {
+      background: rgba(255,255,255,.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .dim-card h4 { margin: 0 0 8px; font-size: 15px; }
+    .dim-card b { display: block; font-size: 24px; margin-bottom: 4px; }
+    .dim-card span { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .radar-box, .advice-box, .about-box {
+      background: rgba(255,255,255,.88);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+    }
+    .section-head { margin: 0 0 10px; font-size: 18px; }
+    .section-desc { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    canvas {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: radial-gradient(circle at center, rgba(79,70,229,.05), rgba(255,255,255,.86) 66%);
+    }
+    .advice-box p, .about-box p { margin: 8px 0; line-height: 1.78; color: #334155; }
+    .tips-list {
+      display: grid;
+      gap: 10px;
+    }
+    .tip-row {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(248,250,252,.9);
+      border: 1px solid rgba(15,23,42,.06);
+      line-height: 1.7;
+      font-size: 14px;
+      color: #334155;
+    }
+    .mobile-dock {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 15;
+      margin-top: 14px;
+      padding-bottom: var(--safe-bottom);
+    }
+    .dock-inner {
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(15,23,42,.08);
+      border-radius: 22px;
+      box-shadow: 0 16px 34px rgba(15,23,42,.14);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .muted-small { color: var(--muted); font-size: 13px; }
+    @media (max-width: 980px) {
+      .hero, .flow { grid-template-columns: 1fr; }
+      .dim-grid { grid-template-columns: 1fr; }
+      .score-ring-wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { padding: 14px 12px calc(24px + var(--safe-bottom)); }
+      .hero, .panel { padding: 16px; }
+      .question-card { padding: 16px; border-radius: 20px; }
+      .question-text { min-height: auto; font-size: 24px; }
+      .mini-grid { grid-template-columns: 1fr 1fr; }
+      .mobile-dock { display: block; }
+      .nav-row { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero glass">
+      <div>
+        <div class="eyebrow">心理测评风格 · 手机端自适应 · 单文件可直接运行</div>
+        <h1 class="title">大学生学习倦怠测评系统</h1>
+        <p class="desc">本页面基于你提供的 20 题量表制作，支持学生自测、总分分析、低中高分级、三个维度比较，以及自动生成简要建议。结果用于自我了解与教育评估，不作为医学或临床诊断依据。</p>
+      </div>
+      <div class="hero-side">
+        <div class="mini-grid">
+          <div class="mini-card"><b>20</b><span>题目数量</span></div>
+          <div class="mini-card"><b>0–120</b><span>总分范围</span></div>
+          <div class="mini-card"><b>3</b><span>核心维度</span></div>
+          <div class="mini-card"><b>手机友好</b><span>单题滑动式体验</span></div>
+        </div>
+        <div class="tip-row">分级规则：<strong>0–40 低度</strong>、<strong>41–80 中度</strong>、<strong>81–120 高度</strong>。</div>
+      </div>
+    </section>
+
+    <div class="flow">
+      <section class="glass panel">
+        <h2 class="panel-title">开始测评</h2>
+        <p class="hint">请根据最近一段时间的真实状态作答。选项为：0 从不、1 极少、2 偶尔、3 经常、4 频繁、5 非常频繁、6 每天。标注“反向计分”的题目将自动换算，无需手动处理。</p>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span id="progressText">第 1 / 20 题</span>
+            <span id="answeredText">已作答 0 题</span>
+          </div>
+          <div class="bar"><span id="progressBar"></span></div>
+        </div>
+
+        <div class="stage" id="stage"></div>
+
+        <div class="nav-row">
+          <div class="left-nav">
+            <button class="btn-soft" id="prevBtn">上一题</button>
+            <button class="btn-ghost" id="resetBtn">清空重测</button>
+          </div>
+          <div class="right-nav">
+            <button class="btn-soft" id="nextBtn">下一题</button>
+            <button class="btn-primary" id="submitBtn">查看结果</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="summary-panel">
+        <section class="glass status-card" id="statusCard">
+          <div class="score-ring-wrap">
+            <div class="ring" id="ring"><div class="ring-value"><b id="ringScore">0</b><span>/ 120</span></div></div>
+            <div>
+              <div class="severity-chip sev-mid" id="severityChip">等待完成测评</div>
+              <h3 class="result-title" id="resultTitle">尚未生成结果</h3>
+              <p class="result-text" id="resultText">完成全部题目后，系统会自动计算总分、给出低中高解释，并显示三个维度的蛛网图。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="glass radar-box">
+          <h3 class="section-head">维度蛛网图</h3>
+          <p class="section-desc">图中显示三个维度的平均分（0–6），便于跨维度直接比较。数值越高，表示该维度表现越明显。</p>
+          <canvas id="radar" width="380" height="380"></canvas>
+        </section>
+
+        <section class="glass" style="padding:18px;">
+          <h3 class="section-head">维度概览</h3>
+          <div class="dim-grid" id="dimGrid">
+            <div class="dim-card"><h4>情绪低落</h4><b>--</b><span>待测评</span></div>
+            <div class="dim-card"><h4>行为不当</h4><b>--</b><span>待测评</span></div>
+            <div class="dim-card"><h4>成就感低</h4><b>--</b><span>待测评</span></div>
+          </div>
+        </section>
+
+        <section class="glass advice-box" id="adviceBox">
+          <h3 class="section-head">结果建议</h3>
+          <p>完成测评后，这里会自动生成与当前状态相匹配的建议。</p>
+        </section>
+
+        <section class="glass about-box">
+          <h3 class="section-head">使用说明</h3>
+          <p>1. 本系统适合学生自测、课程项目展示、心理健康教育场景。</p>
+          <p>2. 分级采用你已确认的区间法，不等同于临床诊断标准。</p>
+          <p>3. 若长期出现明显疲惫、厌学、失眠、情绪困扰等情况，建议进一步寻求老师或专业人员帮助。</p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="mobile-dock">
+      <div class="dock-inner">
+        <button class="btn-soft" id="prevBtnMobile">上一题</button>
+        <button class="btn-soft" id="nextBtnMobile">下一题</button>
+        <button class="btn-ghost" id="resetBtnMobile">清空重测</button>
+        <button class="btn-primary" id="submitBtnMobile">查看结果</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const labels = ["从不", "极少", "偶尔", "经常", "频繁", "非常频繁", "每天"];
+    const questions = [
+      { id: 1, text: "我有自己的学习方法和计划，并能付诸实践", reverse: true, dim: "行为不当" },
+      { id: 2, text: "我觉得所学的知识毫无用处", reverse: false, dim: "情绪低落" },
+      { id: 3, text: "专业知识的掌握对我来说很容易", reverse: true, dim: "成就感低" },
+      { id: 4, text: "清早起来，想到要面对一天的学习，便感到很疲倦", reverse: false, dim: "情绪低落" },
+      { id: 5, text: "我很难对学习保持长久的热情", reverse: false, dim: "情绪低落" },
+      { id: 6, text: "学习时，我能够冷静地处理自己情绪上的问题", reverse: true, dim: "成就感低" },
+      { id: 7, text: "一整天学习下来，我感到筋疲力尽", reverse: false, dim: "情绪低落" },
+      { id: 8, text: "到目前为止，大学学习使我的能力得到充分的展示", reverse: true, dim: "行为不当" },
+      { id: 9, text: "我对学习感到厌倦", reverse: false, dim: "情绪低落" },
+      { id: 10, text: "我课后很少学习", reverse: false, dim: "行为不当" },
+      { id: 11, text: "我能胜任大学的课程", reverse: true, dim: "成就感低" },
+      { id: 12, text: "我学习时经常打瞌睡", reverse: false, dim: "情绪低落" },
+      { id: 13, text: "对我的专业很感兴趣", reverse: true, dim: "成就感低" },
+      { id: 14, text: "在学习上我觉得我耐性还不够", reverse: false, dim: "行为不当" },
+      { id: 15, text: "对我来说，拿到学士学位很容易", reverse: true, dim: "成就感低" },
+      { id: 16, text: "只有考试时我才会读书", reverse: false, dim: "行为不当" },
+      { id: 17, text: "我想学习但感到学习很枯燥", reverse: false, dim: "情绪低落" },
+      { id: 18, text: "学习时我精力充沛", reverse: true, dim: "成就感低" },
+      { id: 19, text: "我很少计划安排自己的学习时间", reverse: false, dim: "行为不当" },
+      { id: 20, text: "考试总是让我厌烦", reverse: false, dim: "情绪低落" }
+    ];
+
+    const dimInfo = {
+      "情绪低落": { count: 8, max: 48 },
+      "行为不当": { count: 6, max: 36 },
+      "成就感低": { count: 6, max: 36 }
+    };
+
+    let index = 0;
+    const answers = Array(questions.length).fill(null);
+
+    const stage = document.getElementById('stage');
+    const progressText = document.getElementById('progressText');
+    const answeredText = document.getElementById('answeredText');
+    const progressBar = document.getElementById('progressBar');
+    const dimGrid = document.getElementById('dimGrid');
+    const severityChip = document.getElementById('severityChip');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultText = document.getElementById('resultText');
+    const ring = document.getElementById('ring');
+    const ringScore = document.getElementById('ringScore');
+    const adviceBox = document.getElementById('adviceBox');
+
+    function renderQuestion() {
+      const q = questions[index];
+      const selected = answers[index];
+      stage.innerHTML = `
+        <article class="question-card">
+          <div class="badge-line">
+            <div class="num-badge">第 ${q.id} 题</div>
+            <div class="dimension-tag">${q.dim}</div>
+            <div class="small-tag ${q.reverse ? 'show' : ''}">反向计分</div>
+          </div>
+          <h3 class="question-text">${q.text}</h3>
+          <div class="choices">
+            ${labels.map((label, score) => `
+              <div class="choice ${selected === score ? 'active' : ''}" data-score="${score}">
+                <div class="score-pill">${score}</div>
+                <div class="choice-main">
+                  <strong>${label}</strong>
+                  <span>${score === 0 ? '几乎没有出现' : score === 6 ? '几乎每天如此' : '符合程度介于两端之间'}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="muted-small">提示：本题作答后会自动保存；你可以随时返回修改之前的答案。</div>
+        </article>
+      `;
+
+      stage.querySelectorAll('.choice').forEach(el => {
+        el.addEventListener('click', () => {
+          answers[index] = Number(el.dataset.score);
+          renderQuestion();
+          updateProgress();
+          updatePreview();
+          saveLocal();
+        });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = answers.filter(v => v !== null).length;
+      const percent = ((index + 1) / questions.length) * 100;
+      progressText.textContent = `第 ${index + 1} / ${questions.length} 题`;
+      answeredText.textContent = `已作答 ${answered} 题`;
+      progressBar.style.width = `${percent}%`;
+    }
+
+    function getDims() {
+      const dims = {
+        "情绪低落": { raw: 0, avg: 0, max: 48 },
+        "行为不当": { raw: 0, avg: 0, max: 36 },
+        "成就感低": { raw: 0, avg: 0, max: 36 }
+      };
+      let total = 0;
+      questions.forEach((q, i) => {
+        if (answers[i] === null) return;
+        const score = q.reverse ? 6 - answers[i] : answers[i];
+        total += score;
+        dims[q.dim].raw += score;
+      });
+      Object.keys(dims).forEach(k => dims[k].avg = dims[k].raw / dimInfo[k].count);
+      return { total, dims };
+    }
+
+    function getSeverity(total) {
+      if (total <= 40) return { label: '低度学习倦怠', cls: 'sev-low', color: '#10b981' };
+      if (total <= 80) return { label: '中度学习倦怠', cls: 'sev-mid', color: '#f59e0b' };
+      return { label: '高度学习倦怠', cls: 'sev-high', color: '#ef4444' };
+    }
+
+    function strongestDim(dims) {
+      return Object.entries(dims).sort((a, b) => b[1].avg - a[1].avg)[0][0];
+    }
+
+    function updateDimGrid(dims, finished = false) {
+      const html = Object.keys(dims).map(k => {
+        if (!finished) {
+          return `<div class="dim-card"><h4>${k}</h4><b>${dims[k].raw}</b><span>当前已计入分数（完成后会显示平均分）</span></div>`;
+        }
+        return `<div class="dim-card"><h4>${k}</h4><b>${dims[k].raw} / ${dims[k].max}</b><span>平均分 ${dims[k].avg.toFixed(1)} / 6</span></div>`;
+      }).join('');
+      dimGrid.innerHTML = html;
+    }
+
+    function updatePreview() {
+      const { total, dims } = getDims();
+      const answered = answers.filter(v => v !== null).length;
+      const severity = getSeverity(total);
+      ringScore.textContent = total;
+      ring.style.background = `conic-gradient(${severity.color} ${Math.min(total / 120 * 360, 360)}deg, rgba(148,163,184,.18) 0deg)`;
+      severityChip.className = `severity-chip ${answered === questions.length ? severity.cls : 'sev-mid'}`;
+      severityChip.textContent = answered === questions.length ? severity.label : '作答中';
+      resultTitle.textContent = answered === questions.length ? `测评完成：${severity.label}` : `当前已完成 ${answered} / ${questions.length}`;
+      resultText.textContent = answered === questions.length
+        ? `总分 ${total} / 120。你当前的结果按照既定区间法解释为“${severity.label}”。下方会同步显示三个维度的比较结果与建议。`
+        : '你正在作答中。系统会根据已完成的内容进行预览，但只有全部题目完成后才会生成正式结果。';
+      updateDimGrid(dims, answered === questions.length);
+      drawRadar(dims);
+      if (answered === questions.length) {
+        adviceBox.innerHTML = buildAdvice(total, dims);
+      }
+    }
+
+    function buildAdvice(total, dims) {
+      const severity = getSeverity(total);
+      const top = strongestDim(dims);
+      const severityText = total <= 40
+        ? '目前整体处于较低水平的学习倦怠状态，说明你大多数时候还能维持基本学习投入。建议继续保留比较稳定的作息和节奏，在期末周、实习周或高压阶段提前做预防。'
+        : total <= 80
+          ? '目前处于中度学习倦怠状态，通常意味着疲惫感、拖延感或学习动力下降已经开始影响效率。接下来比“硬扛”更重要的是优化节奏、降低持续消耗。'
+          : '目前处于较高水平的学习倦怠状态，说明厌学、疲惫或学习无力感已经较为突出。建议尽快做阶段性调整，并在必要时主动寻求老师、辅导员或心理支持。';
+      const dimMap = {
+        '情绪低落': '当前最突出的是“情绪低落”维度。可以先从恢复状态入手，例如保证睡眠、减少长时间连续学习、把任务拆小，并给自己设置更容易完成的短周期目标。',
+        '行为不当': '当前最突出的是“行为不当”维度。建议优先做学习行为重建：把任务拆到每天，给任务设置开始时间而不只是截止时间，减少临时抱佛脚和被动学习。',
+        '成就感低': '当前最突出的是“成就感低”维度。建议优先增强学习自我效能感，比如记录小进步、设置阶梯目标、把“我必须全会”改成“我先掌握一部分”。'
+      };
+      const extras = [];
+      if (dims['情绪低落'].avg >= 4.5) extras.push('情绪低落维度偏高，说明近期可能已有较明显的疲惫和心理耗竭。最近一两周请特别关注睡眠质量、晨起状态和课后恢复。');
+      if (dims['行为不当'].avg >= 4.0) extras.push('行为不当维度偏高，提示当前问题不仅是“没动力”，也可能与计划方式、执行习惯和学习结构有关。');
+      if (dims['成就感低'].avg >= 4.0) extras.push('成就感低维度偏高，说明你可能更容易怀疑自己学不好。此时优先建立“可见进步”，比强迫自己长时间学习更重要。');
+
+      return `
+        <h3 class="section-head">结果建议</h3>
+        <p><strong>${severity.label}</strong>：${severityText}</p>
+        <p><strong>重点维度</strong>：${dimMap[top]}</p>
+        <div class="tips-list">
+          ${extras.map(t => `<div class="tip-row">${t}</div>`).join('') || '<div class="tip-row">目前三个维度没有出现特别极端的分布，建议重点关注你主观上最困扰的学习环节，循序渐进调整即可。</div>'}
+          <div class="tip-row">请把这次结果当作一次状态提醒，而不是给自己贴标签。若连续数周都保持较高分，说明需要更系统地调整学习负荷、节奏和支持资源。</div>
+        </div>
+      `;
+    }
+
+    function drawRadar(dims) {
+      const canvas = document.getElementById('radar');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const labels = Object.keys(dims);
+      const values = labels.map(k => Number(dims[k].avg || 0));
+      const cx = w / 2;
+      const cy = h / 2 + 6;
+      const radius = 122;
+      const levels = 6;
+
+      function pt(angle, r) { return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]; }
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100,116,139,.35)';
+      ctx.fillStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.font = '13px Microsoft YaHei, sans-serif';
+
+      for (let level = 1; level <= levels; level++) {
+        const r = radius * level / levels;
+        ctx.beginPath();
+        labels.forEach((_, i) => {
+          const angle = -Math.PI/2 + i * Math.PI * 2 / labels.length;
+          const [x, y] = pt(angle, r);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.stroke();
+        const [tx, ty] = pt(-Math.PI/2, r);
+        ctx.fillText(String(level), tx + 6, ty - 3);
+      }
+
+      labels.forEach((label, i) => {
+        const angle = -Math.PI/2 + i * Math.PI * 2 / labels.length;
+        const [x, y] = pt(angle, radius);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        const [lx, ly] = pt(angle, radius + 28);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 15px Microsoft YaHei, sans-serif';
+        ctx.textAlign = lx < cx - 10 ? 'right' : lx > cx + 10 ? 'left' : 'center';
+        ctx.fillText(label, lx, ly);
+      });
+
+      ctx.beginPath();
+      values.forEach((value, i) => {
+        const angle = -Math.PI/2 + i * Math.PI * 2 / labels.length;
+        const [x, y] = pt(angle, radius * value / 6);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(79,70,229,.18)';
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+
+      values.forEach((value, i) => {
+        const angle = -Math.PI/2 + i * Math.PI * 2 / labels.length;
+        const [x, y] = pt(angle, radius * value / 6);
+        ctx.beginPath();
+        ctx.arc(x, y, 4.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#4f46e5';
+        ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 13px Microsoft YaHei, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(value.toFixed(1), x, y - 10);
+      });
+      ctx.restore();
+    }
+
+    function requireComplete() {
+      const unanswered = answers.findIndex(v => v === null);
+      if (unanswered !== -1) {
+        index = unanswered;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        alert(`还有 ${answers.filter(v => v === null).length} 题未完成，已为你跳转到第 ${unanswered + 1} 题。`);
+        return false;
+      }
+      return true;
+    }
+
+    function resetAll() {
+      answers.fill(null);
+      index = 0;
+      localStorage.removeItem('burnout-assessment-v2');
+      renderQuestion();
+      updatePreview();
+      drawRadar({ '情绪低落': {avg:0}, '行为不当': {avg:0}, '成就感低': {avg:0} });
+      adviceBox.innerHTML = '<h3 class="section-head">结果建议</h3><p>完成测评后，这里会自动生成与当前状态相匹配的建议。</p>';
+    }
+
+    function saveLocal() {
+      localStorage.setItem('burnout-assessment-v2', JSON.stringify({ index, answers }));
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem('burnout-assessment-v2');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.answers) && data.answers.length === questions.length) {
+          data.answers.forEach((v, i) => answers[i] = (v === null ? null : Number(v)));
+        }
+        if (typeof data.index === 'number' && data.index >= 0 && data.index < questions.length) index = data.index;
+      } catch (e) {}
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => { index = Math.max(0, index - 1); renderQuestion(); saveLocal(); });
+    document.getElementById('nextBtn').addEventListener('click', () => { index = Math.min(questions.length - 1, index + 1); renderQuestion(); saveLocal(); });
+    document.getElementById('submitBtn').addEventListener('click', () => { if (requireComplete()) { updatePreview(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+    document.getElementById('prevBtnMobile').addEventListener('click', () => document.getElementById('prevBtn').click());
+    document.getElementById('nextBtnMobile').addEventListener('click', () => document.getElementById('nextBtn').click());
+    document.getElementById('submitBtnMobile').addEventListener('click', () => document.getElementById('submitBtn').click());
+    document.getElementById('resetBtnMobile').addEventListener('click', () => document.getElementById('resetBtn').click());
+
+    loadLocal();
+    renderQuestion();
+    updatePreview();
+    if (answers.every(v => v === null)) drawRadar({ '情绪低落': {avg:0}, '行为不当': {avg:0}, '成就感低': {avg:0} });
+  </script>
+</body>
+</html>
